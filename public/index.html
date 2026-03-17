@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUANTUM ALPHA X</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://s3.tradingview.com/tv.js"></script>
+</head>
+<body class="bg-[#020617] text-slate-200 p-4 font-mono">
+    <div class="max-w-4xl mx-auto">
+        <header class="flex justify-between items-center mb-6 border-b border-slate-800 pb-4">
+            <h1 class="text-xl font-bold text-blue-400">QUANTUM ALPHA X</h1>
+            <div class="text-xs text-green-500 font-bold tracking-widest animate-pulse">● OMNI-ENGINE ACTIVE</div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-slate-900 p-4 rounded-lg border border-slate-800">
+                <p class="text-xs text-slate-500 uppercase">XAU/USD Price</p>
+                <p id="price" class="text-2xl font-bold">---</p>
+            </div>
+            <div class="bg-slate-900 p-4 rounded-lg border border-slate-800">
+                <p class="text-xs text-slate-500 uppercase">AI Target (Next 5m)</p>
+                <p id="prediction" class="text-2xl font-bold text-yellow-500">---</p>
+            </div>
+            <div class="bg-slate-900 p-4 rounded-lg border border-slate-800">
+                <p class="text-xs text-slate-500 uppercase">Entry Signal</p>
+                <p id="signal" class="text-2xl font-bold text-blue-500">SCANNING...</p>
+            </div>
+        </div>
+
+        <div class="h-[400px] w-full rounded-xl overflow-hidden border border-slate-800 mb-6" id="tv_chart"></div>
+
+        <div class="bg-slate-900 p-6 rounded-lg border border-slate-800">
+            <h3 class="text-sm font-bold mb-4">🛡️ INSTITUTIONAL LIQUIDITY ZONES</h3>
+            <div class="flex justify-between text-sm">
+                <span>Resistance (Take Profit): <span id="high" class="text-red-400 font-bold">---</span></span>
+                <span>Support (Stop Loss): <span id="low" class="text-blue-400 font-bold">---</span></span>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-800 text-xs text-slate-400">
+                AI Confidence Score: <span id="confidence" class="text-white font-bold">--%</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        new TradingView.widget({
+            "autosize": true, "symbol": "OANDA:XAUUSD", "interval": "5",
+            "timezone": "Etc/UTC", "theme": "dark", "style": "1",
+            "container_id": "tv_chart", "hide_side_toolbar": false
+        });
+
+        async function fetchData() {
+            try {
+                const res = await fetch('/api');
+                const data = await res.json();
+                
+                document.getElementById('price').innerText = `$${data.price}`;
+                document.getElementById('prediction').innerText = `$${data.prediction}`;
+                document.getElementById('signal').innerText = data.signal;
+                document.getElementById('high').innerText = `$${data.high}`;
+                document.getElementById('low').innerText = `$${data.low}`;
+                document.getElementById('confidence').innerText = `${data.confidence}%`;
+                
+                const s = document.getElementById('signal');
+                if(data.signal.includes("BUY")) s.className = "text-2xl font-bold text-green-500 animate-bounce";
+                else if(data.signal.includes("SELL")) s.className = "text-2xl font-bold text-red-500 animate-bounce";
+                else s.className = "text-2xl font-bold text-blue-500";
+            } catch (err) {
+                console.error("Engine Sync Error");
+            }
+        }
+        
+        setInterval(fetchData, 10000); // อัปเดตข้อมูลทุกๆ 10 วินาที
+        fetchData();
+    </script>
+</body>
+</html>
+
